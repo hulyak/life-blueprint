@@ -1,0 +1,1095 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fix Your Entire Life in One Day</title>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,300;0,400;0,600;1,300;1,400&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, #0a0a0f 0%, #111118 50%, #0d0d12 100%);
+      color: #e4e4e7;
+      font-family: 'Crimson Pro', Georgia, serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Noise texture overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Grid lines */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: 
+        linear-gradient(rgba(251, 191, 36, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(251, 191, 36, 0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Header */
+    header {
+      padding: 60px 40px 40px;
+      text-align: center;
+      opacity: 0;
+      transform: translateY(-20px);
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes fadeInUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .subtitle {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      color: #fbbf24;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      font-size: clamp(2.5rem, 8vw, 5rem);
+      font-weight: 300;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .tagline {
+      font-size: 1.25rem;
+      color: #71717a;
+      margin-top: 16px;
+      font-style: italic;
+    }
+
+    .divider {
+      width: 120px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, #fbbf24, transparent);
+      margin: 40px auto 0;
+    }
+
+    /* Core Insight */
+    .core-insight {
+      padding: 40px;
+      max-width: 800px;
+      margin: 0 auto;
+      opacity: 0;
+      transform: translateY(20px);
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards;
+    }
+
+    .insight-box {
+      border: 1px solid rgba(251, 191, 36, 0.2);
+      border-radius: 2px;
+      padding: 40px;
+      background: rgba(251, 191, 36, 0.02);
+      position: relative;
+    }
+
+    .insight-label {
+      position: absolute;
+      top: -12px;
+      left: 30px;
+      background: #0a0a0f;
+      padding: 0 12px;
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      color: #fbbf24;
+    }
+
+    .insight-text {
+      font-size: 1.5rem;
+      line-height: 1.7;
+      color: #d4d4d8;
+    }
+
+    .highlight {
+      color: #fbbf24;
+      font-style: italic;
+    }
+
+    /* 7 Ideas Section */
+    .ideas-section {
+      padding: 60px 40px;
+      opacity: 0;
+      animation: fadeInUp 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.4s forwards;
+    }
+
+    .section-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: #71717a;
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .ideas-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .idea-card {
+      padding: 20px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .idea-card:hover, .idea-card.active {
+      border-color: rgba(251, 191, 36, 0.5);
+      background: rgba(251, 191, 36, 0.08);
+    }
+
+    .idea-number {
+      font-size: 32px;
+      font-weight: 200;
+      color: #3f3f46;
+      margin-bottom: 8px;
+      transition: color 0.3s ease;
+    }
+
+    .idea-card:hover .idea-number, .idea-card.active .idea-number {
+      color: #fbbf24;
+    }
+
+    .idea-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: #a1a1aa;
+      margin-bottom: 4px;
+      transition: color 0.3s ease;
+    }
+
+    .idea-card:hover .idea-title, .idea-card.active .idea-title {
+      color: #fbbf24;
+    }
+
+    .idea-subtitle {
+      font-size: 11px;
+      color: #52525b;
+      line-height: 1.4;
+    }
+
+    /* Identity Cycle */
+    .identity-section {
+      padding: 80px 40px;
+      background: linear-gradient(180deg, transparent 0%, rgba(251, 191, 36, 0.02) 50%, transparent 100%);
+    }
+
+    .section-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .section-title {
+      font-size: 2rem;
+      font-weight: 300;
+      margin-bottom: 50px;
+      color: #e4e4e7;
+    }
+
+    .cycle-steps {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0;
+      justify-content: center;
+    }
+
+    .cycle-step {
+      display: flex;
+      align-items: center;
+      padding: 16px 24px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      margin: 4px;
+      border-radius: 2px;
+    }
+
+    .cycle-step.danger {
+      background: rgba(239, 68, 68, 0.1);
+      border-color: rgba(239, 68, 68, 0.3);
+    }
+
+    .step-number {
+      font-size: 24px;
+      font-weight: 200;
+      color: #fbbf24;
+      margin-right: 16px;
+    }
+
+    .cycle-step.danger .step-number {
+      color: #ef4444;
+    }
+
+    .step-text {
+      font-size: 14px;
+      color: #a1a1aa;
+    }
+
+    .cycle-step.danger .step-text {
+      color: #fca5a5;
+    }
+
+    .step-arrow {
+      margin-left: 16px;
+      color: #3f3f46;
+      font-size: 18px;
+    }
+
+    .cycle-note {
+      text-align: center;
+      margin-top: 30px;
+      color: #71717a;
+      font-size: 14px;
+      font-style: italic;
+    }
+
+    /* Ego Stages */
+    .ego-section {
+      padding: 80px 40px;
+    }
+
+    .ego-section .section-container {
+      max-width: 1000px;
+    }
+
+    .ego-stages {
+      display: grid;
+      gap: 8px;
+    }
+
+    .ego-stage {
+      display: grid;
+      grid-template-columns: 50px 160px 1fr;
+      align-items: center;
+      padding: 20px;
+      background: rgba(255, 255, 255, 0.01);
+      border: 1px solid rgba(255, 255, 255, 0.03);
+      border-radius: 2px;
+      position: relative;
+    }
+
+    .ego-stage.highlighted {
+      background: rgba(251, 191, 36, 0.05);
+      border-color: rgba(251, 191, 36, 0.2);
+    }
+
+    .stage-num {
+      font-size: 28px;
+      font-weight: 200;
+      color: #3f3f46;
+    }
+
+    .ego-stage.highlighted .stage-num {
+      color: #fbbf24;
+    }
+
+    .stage-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: #71717a;
+    }
+
+    .ego-stage.highlighted .stage-name {
+      color: #fbbf24;
+    }
+
+    .stage-desc {
+      font-size: 14px;
+      color: #71717a;
+    }
+
+    .stage-badge {
+      position: absolute;
+      right: 20px;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: #fbbf24;
+      opacity: 0.6;
+    }
+
+    /* Intelligence Formula */
+    .intel-section {
+      padding: 80px 40px;
+      background: linear-gradient(180deg, transparent 0%, rgba(99, 102, 241, 0.03) 50%, transparent 100%);
+    }
+
+    .intel-section .section-container {
+      max-width: 800px;
+      text-align: center;
+    }
+
+    .formula-grid {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin: 50px 0;
+    }
+
+    .formula-item {
+      padding: 30px 24px;
+      border: 1px solid rgba(99, 102, 241, 0.3);
+      background: rgba(99, 102, 241, 0.05);
+      border-radius: 2px;
+      min-width: 140px;
+    }
+
+    .formula-label {
+      font-size: 14px;
+      font-weight: 600;
+      color: #818cf8;
+      letter-spacing: 0.1em;
+    }
+
+    .formula-desc {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 8px;
+    }
+
+    .formula-operator {
+      font-size: 32px;
+      color: #3f3f46;
+    }
+
+    .cyber-box {
+      border: 1px solid rgba(99, 102, 241, 0.2);
+      padding: 30px;
+      border-radius: 2px;
+      background: rgba(99, 102, 241, 0.02);
+      margin-top: 40px;
+    }
+
+    .cyber-title {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: #818cf8;
+      margin-bottom: 20px;
+    }
+
+    .cyber-steps {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .cyber-step {
+      padding: 12px 20px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13px;
+      color: #a1a1aa;
+      border-radius: 2px;
+    }
+
+    .cyber-arrow {
+      color: #3f3f46;
+    }
+
+    /* Protocol Section */
+    .protocol-section {
+      padding: 80px 40px;
+    }
+
+    .protocol-section .section-container {
+      max-width: 1000px;
+    }
+
+    .protocol-section .section-label {
+      color: #fbbf24;
+    }
+
+    .protocol-section .section-title {
+      font-size: 2.5rem;
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .protocol-intro {
+      text-align: center;
+      color: #71717a;
+      margin-bottom: 60px;
+      font-size: 16px;
+    }
+
+    .protocol-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .protocol-card {
+      border-radius: 2px;
+      padding: 32px;
+    }
+
+    .protocol-card.morning {
+      background: linear-gradient(180deg, rgba(251, 191, 36, 0.08) 0%, rgba(251, 191, 36, 0.02) 100%);
+      border: 1px solid rgba(251, 191, 36, 0.2);
+    }
+
+    .protocol-card.day {
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.08) 0%, rgba(99, 102, 241, 0.02) 100%);
+      border: 1px solid rgba(99, 102, 241, 0.2);
+    }
+
+    .protocol-card.evening {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, rgba(16, 185, 129, 0.02) 100%);
+      border: 1px solid rgba(16, 185, 129, 0.2);
+    }
+
+    .protocol-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 24px;
+    }
+
+    .protocol-icon {
+      font-size: 40px;
+      margin-right: 16px;
+    }
+
+    .protocol-part {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+    }
+
+    .protocol-card.morning .protocol-part { color: #fbbf24; }
+    .protocol-card.day .protocol-part { color: #818cf8; }
+    .protocol-card.evening .protocol-part { color: #10b981; }
+
+    .protocol-time {
+      font-size: 18px;
+      font-weight: 600;
+    }
+
+    .protocol-card.morning .protocol-time { color: #fbbf24; }
+    .protocol-card.day .protocol-time { color: #818cf8; }
+    .protocol-card.evening .protocol-time { color: #10b981; }
+
+    .protocol-subtitle {
+      font-size: 14px;
+      color: #d4d4d8;
+      margin-bottom: 20px;
+    }
+
+    .protocol-list {
+      list-style: none;
+      font-size: 13px;
+      color: #a1a1aa;
+      line-height: 2;
+    }
+
+    /* Game Framework */
+    .game-section {
+      padding: 80px 40px;
+      background: linear-gradient(180deg, transparent 0%, rgba(139, 92, 246, 0.05) 50%, transparent 100%);
+    }
+
+    .game-section .section-container {
+      max-width: 900px;
+    }
+
+    .game-section .section-title {
+      font-size: 2.5rem;
+      text-align: center;
+    }
+
+    .game-grid {
+      display: grid;
+      gap: 16px;
+    }
+
+    .game-row {
+      display: grid;
+      grid-template-columns: 50px 1fr 50px 1fr;
+      align-items: center;
+      gap: 20px;
+      padding: 24px 32px;
+      background: rgba(255, 255, 255, 0.02);
+      border-radius: 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .game-row::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 3px;
+    }
+
+    .game-row.red::before { background: #ef4444; }
+    .game-row.amber::before { background: #f59e0b; }
+    .game-row.green::before { background: #10b981; }
+    .game-row.indigo::before { background: #6366f1; }
+    .game-row.purple::before { background: #8b5cf6; }
+    .game-row.gray::before { background: #64748b; }
+
+    .game-row.red { border: 1px solid rgba(239, 68, 68, 0.2); }
+    .game-row.amber { border: 1px solid rgba(245, 158, 11, 0.2); }
+    .game-row.green { border: 1px solid rgba(16, 185, 129, 0.2); }
+    .game-row.indigo { border: 1px solid rgba(99, 102, 241, 0.2); }
+    .game-row.purple { border: 1px solid rgba(139, 92, 246, 0.2); }
+    .game-row.gray { border: 1px solid rgba(100, 116, 139, 0.2); }
+
+    .game-icon {
+      font-size: 28px;
+      text-align: center;
+    }
+
+    .game-row.red .game-icon { color: #ef4444; }
+    .game-row.amber .game-icon { color: #f59e0b; }
+    .game-row.green .game-icon { color: #10b981; }
+    .game-row.indigo .game-icon { color: #6366f1; }
+    .game-row.purple .game-icon { color: #8b5cf6; }
+    .game-row.gray .game-icon { color: #64748b; }
+
+    .game-element {
+      font-size: 16px;
+      font-weight: 600;
+      color: #e4e4e7;
+    }
+
+    .game-type {
+      font-size: 12px;
+      color: #71717a;
+      margin-top: 4px;
+    }
+
+    .game-equals {
+      font-size: 20px;
+      color: #3f3f46;
+      text-align: center;
+    }
+
+    .game-mechanic {
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .game-row.red .game-mechanic { color: #ef4444; }
+    .game-row.amber .game-mechanic { color: #f59e0b; }
+    .game-row.green .game-mechanic { color: #10b981; }
+    .game-row.indigo .game-mechanic { color: #6366f1; }
+    .game-row.purple .game-mechanic { color: #8b5cf6; }
+    .game-row.gray .game-mechanic { color: #64748b; }
+
+    .quote-box {
+      text-align: center;
+      margin-top: 50px;
+      padding: 40px;
+      border: 1px solid rgba(139, 92, 246, 0.3);
+      border-radius: 2px;
+      background: rgba(139, 92, 246, 0.05);
+    }
+
+    .quote-text {
+      font-size: 1.25rem;
+      color: #c4b5fd;
+      font-style: italic;
+      line-height: 1.8;
+    }
+
+    /* Footer */
+    footer {
+      padding: 80px 40px;
+      text-align: center;
+    }
+
+    .footer-label {
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      color: #3f3f46;
+      margin-bottom: 20px;
+    }
+
+    .footer-quote {
+      font-size: 1.75rem;
+      font-weight: 300;
+      color: #fbbf24;
+      max-width: 600px;
+      margin: 0 auto;
+      line-height: 1.6;
+    }
+
+    .footer-divider {
+      width: 60px;
+      height: 1px;
+      background: #fbbf24;
+      margin: 50px auto;
+    }
+
+    .footer-credit {
+      font-size: 12px;
+      color: #52525b;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .ego-stage {
+        grid-template-columns: 40px 1fr;
+        gap: 10px;
+      }
+
+      .stage-desc {
+        grid-column: 1 / -1;
+        margin-top: 8px;
+      }
+
+      .stage-badge {
+        position: static;
+        grid-column: 1 / -1;
+        margin-top: 8px;
+      }
+
+      .game-row {
+        grid-template-columns: 40px 1fr;
+        gap: 12px;
+      }
+
+      .game-equals {
+        display: none;
+      }
+
+      .game-mechanic-wrap {
+        grid-column: 1 / -1;
+        padding-left: 52px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="content">
+    <!-- Header -->
+    <header>
+      <div class="subtitle mono">The Complete Protocol</div>
+      <h1>Fix Your Entire Life</h1>
+      <p class="tagline">in one day</p>
+      <div class="divider"></div>
+    </header>
+
+    <!-- Core Insight -->
+    <section class="core-insight">
+      <div class="insight-box">
+        <div class="insight-label mono">CORE INSIGHT</div>
+        <p class="insight-text">
+          If you want a specific outcome in life, you must have the 
+          <span class="highlight">lifestyle</span> 
+          that creates that outcome long before you reach it.
+        </p>
+      </div>
+    </section>
+
+    <!-- 7 Ideas -->
+    <section class="ideas-section">
+      <div class="section-label mono">7 IDEAS ON BEHAVIOR CHANGE</div>
+      <div class="ideas-grid">
+        <div class="idea-card active">
+          <div class="idea-number mono">01</div>
+          <div class="idea-title">Identity First</div>
+          <div class="idea-subtitle">You aren't who you need to be yet</div>
+        </div>
+        <div class="idea-card">
+          <div class="idea-number mono">02</div>
+          <div class="idea-title">Hidden Goals</div>
+          <div class="idea-subtitle">Your behavior reveals your true desires</div>
+        </div>
+        <div class="idea-card">
+          <div class="idea-number mono">03</div>
+          <div class="idea-title">Fear of Success</div>
+          <div class="idea-subtitle">Your identity protects itself</div>
+        </div>
+        <div class="idea-card">
+          <div class="idea-number mono">04</div>
+          <div class="idea-title">Levels of Mind</div>
+          <div class="idea-subtitle">Consciousness evolves in stages</div>
+        </div>
+        <div class="idea-card">
+          <div class="idea-number mono">05</div>
+          <div class="idea-title">True Intelligence</div>
+          <div class="idea-subtitle">Getting what you want from life</div>
+        </div>
+        <div class="idea-card">
+          <div class="idea-number mono">06</div>
+          <div class="idea-title">The Protocol</div>
+          <div class="idea-subtitle">One day to reset everything</div>
+        </div>
+        <div class="idea-card">
+          <div class="idea-number mono">07</div>
+          <div class="idea-title">Life as Game</div>
+          <div class="idea-subtitle">The framework that makes it stick</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Identity Cycle -->
+    <section class="identity-section">
+      <div class="section-container">
+        <div class="section-label mono">THE ANATOMY OF IDENTITY</div>
+        <h2 class="section-title">How You Became Who You Are</h2>
+        
+        <div class="cycle-steps">
+          <div class="cycle-step">
+            <span class="step-number mono">1</span>
+            <span class="step-text">Want to achieve a goal</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step">
+            <span class="step-number mono">2</span>
+            <span class="step-text">Perceive reality through goal's lens</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step">
+            <span class="step-number mono">3</span>
+            <span class="step-text">Notice only 'important' information</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step">
+            <span class="step-number mono">4</span>
+            <span class="step-text">Act and receive feedback</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step">
+            <span class="step-number mono">5</span>
+            <span class="step-text">Behavior becomes automatic</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step">
+            <span class="step-number mono">6</span>
+            <span class="step-text">Behavior becomes identity</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step">
+            <span class="step-number mono">7</span>
+            <span class="step-text">Defend identity for consistency</span>
+            <span class="step-arrow">→</span>
+          </div>
+          <div class="cycle-step danger">
+            <span class="step-number mono">8</span>
+            <span class="step-text">Identity shapes new goals</span>
+          </div>
+        </div>
+        <p class="cycle-note">↺ The cycle repeats, potentially trapping you in a disadvantageous identity</p>
+      </div>
+    </section>
+
+    <!-- Ego Development -->
+    <section class="ego-section">
+      <div class="section-container">
+        <div class="section-label mono">STAGES OF EGO DEVELOPMENT</div>
+        <h2 class="section-title">The Mind Evolves Through Predictable Stages</h2>
+        
+        <div class="ego-stages">
+          <div class="ego-stage">
+            <span class="stage-num mono">1</span>
+            <span class="stage-name">Impulsive</span>
+            <span class="stage-desc">No separation between impulse and action</span>
+          </div>
+          <div class="ego-stage">
+            <span class="stage-num mono">2</span>
+            <span class="stage-name">Self-Protective</span>
+            <span class="stage-desc">Learning to navigate a dangerous world</span>
+          </div>
+          <div class="ego-stage">
+            <span class="stage-num mono">3</span>
+            <span class="stage-name">Conformist</span>
+            <span class="stage-desc">You are your group's rules</span>
+          </div>
+          <div class="ego-stage highlighted">
+            <span class="stage-num mono">4</span>
+            <span class="stage-name">Self-Aware</span>
+            <span class="stage-desc">Inner life doesn't match exterior</span>
+            <span class="stage-badge mono">WHERE MOST BEGIN</span>
+          </div>
+          <div class="ego-stage highlighted">
+            <span class="stage-num mono">5</span>
+            <span class="stage-name">Conscientious</span>
+            <span class="stage-desc">Building your own principles</span>
+          </div>
+          <div class="ego-stage highlighted">
+            <span class="stage-num mono">6</span>
+            <span class="stage-name">Individualist</span>
+            <span class="stage-desc">Context shapes all beliefs</span>
+          </div>
+          <div class="ego-stage highlighted">
+            <span class="stage-num mono">7</span>
+            <span class="stage-name">Strategist</span>
+            <span class="stage-desc">Working within systems consciously</span>
+          </div>
+          <div class="ego-stage highlighted">
+            <span class="stage-num mono">8</span>
+            <span class="stage-name">Construct-Aware</span>
+            <span class="stage-desc">All frameworks are useful fictions</span>
+            <span class="stage-badge mono">TARGET RANGE</span>
+          </div>
+          <div class="ego-stage">
+            <span class="stage-num mono">9</span>
+            <span class="stage-name">Unitive</span>
+            <span class="stage-desc">Self and life dissolve into one</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Intelligence Formula -->
+    <section class="intel-section">
+      <div class="section-container">
+        <div class="section-label mono">THE FORMULA FOR SUCCESS</div>
+        
+        <div class="formula-grid">
+          <div class="formula-item">
+            <div class="formula-label mono">AGENCY</div>
+            <div class="formula-desc">Likelihood to act</div>
+          </div>
+          <span class="formula-operator">×</span>
+          <div class="formula-item">
+            <div class="formula-label mono">OPPORTUNITY</div>
+            <div class="formula-desc">Digital abundance</div>
+          </div>
+          <span class="formula-operator">×</span>
+          <div class="formula-item">
+            <div class="formula-label mono">INTELLIGENCE</div>
+            <div class="formula-desc">Getting what you want</div>
+          </div>
+        </div>
+
+        <div class="cyber-box">
+          <h4 class="cyber-title mono">CYBERNETIC INTELLIGENCE</h4>
+          <div class="cyber-steps">
+            <span class="cyber-step">Set Goal</span>
+            <span class="cyber-arrow">→</span>
+            <span class="cyber-step">Act</span>
+            <span class="cyber-arrow">→</span>
+            <span class="cyber-step">Sense</span>
+            <span class="cyber-arrow">→</span>
+            <span class="cyber-step">Compare</span>
+            <span class="cyber-arrow">→</span>
+            <span class="cyber-step">Iterate</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Protocol -->
+    <section class="protocol-section">
+      <div class="section-container">
+        <div class="section-label mono">THE ONE-DAY PROTOCOL</div>
+        <h2 class="section-title">Reset Your Life</h2>
+        <p class="protocol-intro">Three phases to achieve dissonance, navigate uncertainty, and discover your true direction</p>
+
+        <div class="protocol-grid">
+          <div class="protocol-card morning">
+            <div class="protocol-header">
+              <span class="protocol-icon">☀</span>
+              <div>
+                <div class="protocol-part mono">PART 1</div>
+                <div class="protocol-time">Morning</div>
+              </div>
+            </div>
+            <h4 class="protocol-subtitle">Psychological Excavation</h4>
+            <ul class="protocol-list">
+              <li>• Create your Anti-Vision (the life you hate)</li>
+              <li>• Define your Vision (the life you want)</li>
+              <li>• Uncover hidden dissatisfactions</li>
+              <li>• Identify identity protections</li>
+              <li>• Write your new identity statement</li>
+            </ul>
+          </div>
+
+          <div class="protocol-card day">
+            <div class="protocol-header">
+              <span class="protocol-icon">◐</span>
+              <div>
+                <div class="protocol-part mono">PART 2</div>
+                <div class="protocol-time">Throughout Day</div>
+              </div>
+            </div>
+            <h4 class="protocol-subtitle">Interrupting Autopilot</h4>
+            <ul class="protocol-list">
+              <li>• Set random phone reminders</li>
+              <li>• "What am I avoiding right now?"</li>
+              <li>• "Am I moving toward or away?"</li>
+              <li>• "What did I do for identity protection?"</li>
+              <li>• Break unconscious patterns</li>
+            </ul>
+          </div>
+
+          <div class="protocol-card evening">
+            <div class="protocol-header">
+              <span class="protocol-icon">☾</span>
+              <div>
+                <div class="protocol-part mono">PART 3</div>
+                <div class="protocol-time">Evening</div>
+              </div>
+            </div>
+            <h4 class="protocol-subtitle">Synthesizing Insight</h4>
+            <ul class="protocol-list">
+              <li>• Name the internal enemy clearly</li>
+              <li>• Compress anti-vision to one sentence</li>
+              <li>• Compress vision to one sentence</li>
+              <li>• Set 1-year, 1-month, daily goals</li>
+              <li>• Begin tomorrow as new person</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Game Framework -->
+    <section class="game-section">
+      <div class="section-container">
+        <div class="section-label mono">THE FINAL FRAMEWORK</div>
+        <h2 class="section-title">Turn Your Life Into a Video Game</h2>
+
+        <div class="game-grid">
+          <div class="game-row red">
+            <span class="game-icon">⚠</span>
+            <div>
+              <div class="game-element">Anti-Vision</div>
+              <div class="game-type">Life Component</div>
+            </div>
+            <span class="game-equals">=</span>
+            <div>
+              <div class="game-mechanic">What's at stake</div>
+              <div class="game-type">Game Mechanic</div>
+            </div>
+          </div>
+
+          <div class="game-row amber">
+            <span class="game-icon">★</span>
+            <div>
+              <div class="game-element">Vision</div>
+              <div class="game-type">Life Component</div>
+            </div>
+            <span class="game-equals">=</span>
+            <div>
+              <div class="game-mechanic">How you win</div>
+              <div class="game-type">Game Mechanic</div>
+            </div>
+          </div>
+
+          <div class="game-row green">
+            <span class="game-icon">◎</span>
+            <div>
+              <div class="game-element">1 Year Goal</div>
+              <div class="game-type">Life Component</div>
+            </div>
+            <span class="game-equals">=</span>
+            <div>
+              <div class="game-mechanic">The mission</div>
+              <div class="game-type">Game Mechanic</div>
+            </div>
+          </div>
+
+          <div class="game-row indigo">
+            <span class="game-icon">⚔</span>
+            <div>
+              <div class="game-element">1 Month Project</div>
+              <div class="game-type">Life Component</div>
+            </div>
+            <span class="game-equals">=</span>
+            <div>
+              <div class="game-mechanic">Boss fight</div>
+              <div class="game-type">Game Mechanic</div>
+            </div>
+          </div>
+
+          <div class="game-row purple">
+            <span class="game-icon">→</span>
+            <div>
+              <div class="game-element">Daily Levers</div>
+              <div class="game-type">Life Component</div>
+            </div>
+            <span class="game-equals">=</span>
+            <div>
+              <div class="game-mechanic">Quests</div>
+              <div class="game-type">Game Mechanic</div>
+            </div>
+          </div>
+
+          <div class="game-row gray">
+            <span class="game-icon">▣</span>
+            <div>
+              <div class="game-element">Constraints</div>
+              <div class="game-type">Life Component</div>
+            </div>
+            <span class="game-equals">=</span>
+            <div>
+              <div class="game-mechanic">Rules</div>
+              <div class="game-type">Game Mechanic</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="quote-box">
+          <p class="quote-text">"All of these act as a concentric set of circles, like a forcefield, that guard your mind from distractions and shiny objects."</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+      <div class="footer-label mono">THE MORE YOU PLAY THE GAME</div>
+      <div class="footer-quote">The stronger this force becomes, and soon enough it becomes who you are, and you wouldn't have it any other way.</div>
+      <div class="footer-divider"></div>
+      <div class="footer-credit">Based on writing by Dan Koe</div>
+    </footer>
+  </div>
+
+  <script>
+    // Simple interactivity for idea cards
+    document.querySelectorAll('.idea-card').forEach(card => {
+      card.addEventListener('click', function() {
+        document.querySelectorAll('.idea-card').forEach(c => c.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+</body>
+</html>
